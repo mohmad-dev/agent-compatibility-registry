@@ -1,0 +1,17 @@
+{
+  "id": "cursor",
+  "name": "Cursor",
+  "vendor": "Anysphere",
+  "homepage": "https://cursor.com/",
+  "lastVerified": "2026-12-26",
+  "capabilities": {
+    "mcp": { "status": "yes", "evidence": ["https://docs.cursor.com/context/model-context-protocol"] },
+    "skills": { "status": "unknown" },
+    "subagents": { "status": "unknown" },
+    "hooks": { "status": "unknown" },
+    "rulesFile": { "status": "unknown" },
+    "sandbox": { "status": "unknown" },
+    "headless": { "status": "unknown" },
+    "structuredOutput": { "status": "unknown" }
+  }
+}
