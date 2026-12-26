@@ -1,0 +1,7 @@
+{
+  "id": "modelcontextprotocol/sequential-thinking",
+  "type": "mcp-server",
+  "version": "2.2.2",
+  "packages": [{ "registryType": "npm", "identifier": "@modelcontextprotocol/server-sequential-thinking", "version": "2.2.2", "transport": { "type": "stdio" } }],
+  "remotes": []
+}
