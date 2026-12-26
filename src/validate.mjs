@@ -1,6 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-export const HOSTS = ['claude-code', 'codex', 'cursor', 'gemini-cli', 'copilot'];
+export const ENVIRONMENTS = ['claude-code', 'codex', 'cursor', 'gemini-cli', 'copilot'];
 export const STATUSES = ['pass', 'partial', 'fail', 'untested'];
 export const TYPES = ['mcp-server', 'agent-skill', 'hook', 'integration'];
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
@@ -8,36 +8,35 @@ const isHttps = v => { try { return new URL(v).protocol === 'https:'; } catch { 
 export function validateExtension(ext) {
   const errors = [];
   if (!ext || typeof ext !== 'object') return ['extension must be an object'];
+  if (ext.schemaVersion !== 1) errors.push('schemaVersion must be 1');
   if (!/^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*$/.test(ext.id || '')) errors.push('id must be publisher/name');
+  if (!ext.name || !ext.description) errors.push('name and description are required');
   if (!TYPES.includes(ext.type)) errors.push('type must be one of ' + TYPES.join('/'));
   if (!SEMVER.test(ext.version || '')) errors.push('version must be exact semver');
+  if (ext.repository && !isHttps(ext.repository)) errors.push('repository must be https');
   const pkgs = Array.isArray(ext.packages) ? ext.packages : [];
   const remotes = Array.isArray(ext.remotes) ? ext.remotes : [];
   if (!pkgs.length && !remotes.length) errors.push('at least one package or remote is required');
-  for (const p of pkgs) {
-    if (!p.registryType || !p.identifier) errors.push('package needs registryType and identifier');
-    if (!SEMVER.test(p.version || '')) errors.push('package version must be exact semver');
-    if (p.version !== ext.version) errors.push('package version must match extension version');
-  }
-  for (const r of remotes) if (!isHttps(r.url || '')) errors.push('remote url must be https');
+  for (const p of pkgs) if (!p.registryType || !p.identifier || !p.transport) errors.push('package needs registryType, identifier and transport');
+  for (const r of remotes) if (!isHttps(r.url || '') || !r.transport) errors.push('remote needs https url and transport');
+  if (ext.capabilities && !Array.isArray(ext.capabilities)) errors.push('capabilities must be an array');
   return errors;
 }
-export function validateResultFile(file, extensionsById) {
+export function validateResult(result, extensionsById) {
   const errors = [];
-  const ext = extensionsById.get(file.extensionId);
-  if (!ext) errors.push('unknown extensionId ' + file.extensionId);
-  if (!SEMVER.test(file.extensionVersion || '')) errors.push('extensionVersion must be exact semver');
-  if (ext && file.extensionVersion !== ext.version) errors.push('extensionVersion must match the extension entry');
-  if (!Array.isArray(file.results)) return [...errors, 'results array required'];
-  for (const r of file.results) {
-    if (!HOSTS.includes(r.host)) errors.push('unknown host ' + r.host);
-    if (!STATUSES.includes(r.status)) errors.push(r.host + ': status must be one of ' + STATUSES.join('/'));
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(r.testedAt || '')) errors.push(r.host + ': testedAt must be YYYY-MM-DD');
-    if (r.status !== 'untested') {
-      if (!r.hostVersion) errors.push(r.host + ': hostVersion required unless untested');
-      if (!Array.isArray(r.evidence) || !r.evidence.length) errors.push(r.host + ': evidence required unless untested');
-      else for (const e of r.evidence) if (!isHttps(e)) errors.push(r.host + ': evidence must be https URLs');
-    }
+  if (result.schemaVersion !== 1) errors.push('schemaVersion must be 1');
+  const ext = extensionsById.get(result.extensionId);
+  if (!ext) errors.push('unknown extensionId ' + result.extensionId);
+  if (!SEMVER.test(result.extensionVersion || '')) errors.push('extensionVersion must be exact semver');
+  if (ext && result.extensionVersion !== ext.version) errors.push('extensionVersion must match the extension entry');
+  if (!result.environment || !ENVIRONMENTS.includes(result.environment.id)) errors.push('environment.id must be one of ' + ENVIRONMENTS.join('/'));
+  if (!STATUSES.includes(result.status)) errors.push('status must be one of ' + STATUSES.join('/'));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(result.testedAt || '')) errors.push('testedAt must be YYYY-MM-DD');
+  if (result.status !== 'untested') {
+    if (!result.environment?.version) errors.push('environment.version required unless untested');
+    if (!result.method) errors.push('method required unless untested');
+    if (!Array.isArray(result.evidence) || !result.evidence.length) errors.push('evidence required unless untested');
+    else for (const e of result.evidence) if (!isHttps(e)) errors.push('evidence must be https URLs');
   }
   return errors;
 }
@@ -61,7 +60,7 @@ export async function validateRegistry(dir = 'registry') {
   }
   const results = [];
   for (const { file, data } of resLoaded) {
-    for (const e of validateResultFile(data, byId)) errors.push('results/' + file + ': ' + e);
+    for (const e of validateResult(data, byId)) errors.push('results/' + file + ': ' + e);
     results.push(data);
   }
   return { extensions: [...byId.values()], results, errors };
