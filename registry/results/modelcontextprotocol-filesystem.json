@@ -1,11 +1,10 @@
 {
+  "schemaVersion": 1,
   "extensionId": "modelcontextprotocol/filesystem",
   "extensionVersion": "2.6.0",
-  "results": [
-    { "host": "claude-code", "hostVersion": null, "status": "untested", "testedAt": "2026-12-26", "evidence": [] },
-    { "host": "codex", "hostVersion": null, "status": "untested", "testedAt": "2026-12-26", "evidence": [] },
-    { "host": "cursor", "hostVersion": null, "status": "untested", "testedAt": "2026-12-26", "evidence": [] },
-    { "host": "gemini-cli", "hostVersion": null, "status": "untested", "testedAt": "2026-12-26", "evidence": [] },
-    { "host": "copilot", "hostVersion": null, "status": "untested", "testedAt": "2026-12-26", "evidence": [] }
-  ]
+  "environment": { "id": "claude-code", "version": null },
+  "status": "untested",
+  "testedAt": "2026-12-26",
+  "method": null,
+  "evidence": []
 }
