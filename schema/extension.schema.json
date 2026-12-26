@@ -1,14 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/mohmad-dev/agent-compatibility-registry/schema/extension.schema.json",
-  "title": "Extension entry",
+  "title": "Extension entry (schemaVersion 1)",
   "type": "object",
-  "required": ["id", "type", "version", "packages", "remotes"],
+  "required": ["schemaVersion", "id", "name", "description", "type", "version", "packages", "remotes"],
   "properties": {
+    "schemaVersion": { "const": 1 },
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
     "type": { "enum": ["mcp-server", "agent-skill", "hook", "integration"] },
     "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+" },
-    "packages": { "type": "array", "items": { "type": "object", "required": ["registryType", "identifier", "version"], "properties": { "registryType": { "type": "string" }, "identifier": { "type": "string" }, "version": { "type": "string" }, "transport": { "type": "object" } } } },
-    "remotes": { "type": "array", "items": { "type": "object", "required": ["url"], "properties": { "url": { "type": "string", "format": "uri", "pattern": "^https://" }, "transport": { "type": "object" } } } }
+    "repository": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "license": { "type": "string" },
+    "packages": { "type": "array", "items": { "type": "object", "required": ["registryType", "identifier", "transport"], "properties": { "registryType": { "type": "string" }, "identifier": { "type": "string" }, "transport": { "type": "string" } } } },
+    "remotes": { "type": "array", "items": { "type": "object", "required": ["url", "transport"], "properties": { "url": { "type": "string", "format": "uri", "pattern": "^https://" }, "transport": { "type": "string" } } } },
+    "capabilities": { "type": "array", "items": { "type": "string" } }
   }
 }
