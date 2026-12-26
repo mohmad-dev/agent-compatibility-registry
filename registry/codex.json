@@ -1,0 +1,17 @@
+{
+  "id": "codex",
+  "name": "Codex",
+  "vendor": "OpenAI",
+  "homepage": "https://openai.com/codex/",
+  "lastVerified": "2026-12-26",
+  "capabilities": {
+    "mcp": { "status": "yes", "evidence": ["https://developers.openai.com/codex/mcp/"] },
+    "skills": { "status": "unknown" },
+    "subagents": { "status": "unknown" },
+    "hooks": { "status": "unknown" },
+    "rulesFile": { "status": "unknown" },
+    "sandbox": { "status": "unknown" },
+    "headless": { "status": "unknown" },
+    "structuredOutput": { "status": "unknown" }
+  }
+}
