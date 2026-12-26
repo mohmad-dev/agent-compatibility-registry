@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mohmad-dev/agent-compatibility-registry/schema/compatibility.schema.json",
+  "title": "Capability compatibility",
+  "$defs": {
+    "capability": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["yes", "partial", "no", "unknown"] },
+        "evidence": { "type": "array", "items": { "type": "string", "format": "uri", "pattern": "^https://" }, "minItems": 1 },
+        "notes": { "type": "string" }
+      },
+      "allOf": [{ "if": { "properties": { "status": { "not": { "const": "unknown" } } } }, "then": { "required": ["evidence"] } }]
+    },
+    "capabilities": {
+      "type": "object",
+      "required": ["mcp", "skills", "subagents", "hooks", "rulesFile", "sandbox", "headless", "structuredOutput"],
+      "additionalProperties": { "$ref": "#/$defs/capability" }
+    }
+  }
+}
