@@ -1,12 +1,18 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/mohmad-dev/agent-compatibility-registry/schema/result.schema.json",
-  "title": "Compatibility results",
+  "title": "Compatibility result (schemaVersion 1)",
   "type": "object",
-  "required": ["extensionId", "extensionVersion", "results"],
+  "required": ["schemaVersion", "extensionId", "extensionVersion", "environment", "status", "testedAt", "method", "evidence"],
   "properties": {
+    "schemaVersion": { "const": 1 },
     "extensionId": { "type": "string" },
     "extensionVersion": { "type": "string" },
-    "results": { "type": "array", "items": { "type": "object", "required": ["host", "status", "testedAt"], "properties": { "host": { "enum": ["claude-code", "codex", "cursor", "gemini-cli", "copilot"] }, "hostVersion": { "type": ["string", "null"] }, "status": { "enum": ["pass", "partial", "fail", "untested"] }, "testedAt": { "type": "string", "format": "date" }, "evidence": { "type": "array", "items": { "type": "string", "format": "uri", "pattern": "^https://" } }, "notes": { "type": "string" } } } }
+    "environment": { "type": "object", "required": ["id", "version"], "properties": { "id": { "enum": ["claude-code", "codex", "cursor", "gemini-cli", "copilot"] }, "version": { "type": ["string", "null"] } } },
+    "status": { "enum": ["pass", "partial", "fail", "untested"] },
+    "testedAt": { "type": "string", "format": "date" },
+    "method": { "type": ["string", "null"] },
+    "evidence": { "type": "array", "items": { "type": "string", "format": "uri", "pattern": "^https://" } },
+    "notes": { "type": "string" }
   }
 }
