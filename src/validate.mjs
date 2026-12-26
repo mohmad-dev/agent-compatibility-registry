@@ -23,6 +23,10 @@ export function validateExtension(ext) {
   if (!Array.isArray(ext.capabilities) ||
       ext.capabilities.some(c => typeof c !== 'string' || !c.trim()))
     errors.push('capabilities must be an array of non-empty strings');
+  else if (new Set(ext.capabilities).size !== ext.capabilities.length)
+    errors.push('capabilities must not contain duplicates');
+  if (typeof ext.license === 'string' && !/^[A-Za-z0-9.+-]+$/.test(ext.license))
+    errors.push('license must be a single SPDX id or "proprietary"');
   if (ext.type === 'mcp-server') {
     const pkgs = Array.isArray(ext.packages) ? ext.packages : [];
     const remotes = Array.isArray(ext.remotes) ? ext.remotes : [];
@@ -31,6 +35,9 @@ export function validateExtension(ext) {
     for (const p of pkgs)
       if (!p.registryType || !p.identifier || !p.transport)
         errors.push('each package needs registryType, identifier, transport');
+    const pkgKeys = pkgs.map(p => `${p.registryType}:${p.identifier}`);
+    if (new Set(pkgKeys).size !== pkgKeys.length)
+      errors.push('packages must not contain duplicates');
     for (const r of remotes)
       if (!['streamable-http', 'sse'].includes(r.type) || !isHttps(r.url || ''))
         errors.push('each remote needs type streamable-http|sse and https url');
@@ -52,9 +59,12 @@ export function validateResult(result, extensionsById = new Map()) {
   if (!result.environment || !ENVIRONMENTS.includes(result.environment.id))
     errors.push('environment.id must be one of ' + ENVIRONMENTS.join('/'));
   if (!STATUSES.includes(result.status)) errors.push('status must be one of ' + STATUSES.join('/'));
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(result.testedAt || '') ||
-      Number.isNaN(Date.parse(result.testedAt)))
-    errors.push('testedAt must be YYYY-MM-DD');
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(result.testedAt || '');
+  const parsed = dateMatch
+    ? new Date(Date.UTC(+dateMatch[1], +dateMatch[2] - 1, +dateMatch[3])) : null;
+  if (!parsed || parsed.getUTCMonth() !== +dateMatch[2] - 1 ||
+      parsed.getUTCDate() !== +dateMatch[3])
+    errors.push('testedAt must be a real YYYY-MM-DD date');
   else if (Date.parse(result.testedAt) > Date.now() + 86400000)
     errors.push('testedAt cannot be in the future');
   if (result.status !== 'untested') {
@@ -65,6 +75,17 @@ export function validateResult(result, extensionsById = new Map()) {
   }
   for (const e of result.evidence || [])
     if (!isHttps(e)) errors.push('evidence must be https URLs');
+  if (Array.isArray(result.evidence) &&
+      new Set(result.evidence).size !== result.evidence.length)
+    errors.push('evidence must not contain duplicates');
+  if (result.method != null && (typeof result.method !== 'string' || !result.method.trim()))
+    errors.push('method must be a non-empty string or null');
+  if (result.environment?.version != null &&
+      typeof result.environment.version !== 'string')
+    errors.push('environment.version must be a string or null');
+  if (result.notes !== undefined &&
+      (typeof result.notes !== 'string' || result.notes.length > 500))
+    errors.push('notes must be a string (max 500 chars)');
   return errors;
 }
 
@@ -109,4 +130,26 @@ export async function validateRegistry(dir = 'registry') {
     results.push(data);
   }
   return { extensions: [...byId.values()], results, errors };
+}
+
+/** Case-insensitive substring search over id, name, description, capabilities. */
+export function searchExtensions(extensions, query) {
+  const q = String(query ?? '').trim().toLowerCase();
+  if (!q) return [...extensions];
+  return extensions.filter(e =>
+    [e.id, e.name, e.description, e.type, ...(e.capabilities ?? [])]
+      .join(' ').toLowerCase().includes(q));
+}
+
+/** Machine-readable index of the whole registry (for a future web UI / API). */
+export function buildIndex(extensions, results) {
+  const byStatus = Object.fromEntries(STATUSES.map(s => [s, 0]));
+  for (const r of results) if (r.status in byStatus) byStatus[r.status]++;
+  return {
+    schemaVersion: 1,
+    counts: { extensions: extensions.length, results: results.length, byStatus },
+    extensions: [...extensions].sort((a, b) => a.id.localeCompare(b.id)),
+    matrix: buildMatrix(
+      [...extensions].sort((a, b) => a.id.localeCompare(b.id)), results),
+  };
 }
