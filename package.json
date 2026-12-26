@@ -1,1 +1,45 @@
-{"bin":{"acr":"bin/acr.mjs"},"description":"Community registry and reproducible compatibility evidence for MCP servers and agent skills","engines":{"node":">=20"},"license":"MIT","name":"agent-compatibility-registry","scripts":{"matrix":"node bin/acr.mjs matrix registry","test":"node --test","validate":"node bin/acr.mjs validate registry"},"type":"module","version":"0.1.0"}
+{
+  "bin": {
+    "acr": "bin/acr.mjs"
+  },
+  "description": "Community registry and reproducible compatibility evidence for MCP servers and agent skills",
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "name": "agent-compatibility-registry",
+  "scripts": {
+    "matrix": "node bin/acr.mjs matrix registry",
+    "test": "node --test",
+    "validate": "node bin/acr.mjs validate registry"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "author": "Mohamed Ahmed",
+  "homepage": "https://github.com/mohmad-dev/agent-compatibility-registry#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mohmad-dev/agent-compatibility-registry.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mohmad-dev/agent-compatibility-registry/issues"
+  },
+  "keywords": [
+    "mcp",
+    "agent",
+    "compatibility",
+    "registry",
+    "claude-code",
+    "codex",
+    "cursor"
+  ],
+  "files": [
+    "bin",
+    "src",
+    "schema",
+    "registry",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ]
+}
