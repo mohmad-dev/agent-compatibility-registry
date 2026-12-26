@@ -1,7 +1,13 @@
 {
+  "schemaVersion": 1,
   "id": "modelcontextprotocol/sequential-thinking",
+  "name": "Sequential Thinking MCP Server",
+  "description": "Dynamic and reflective problem-solving through thought sequences.",
   "type": "mcp-server",
   "version": "2.2.2",
-  "packages": [{ "registryType": "npm", "identifier": "@modelcontextprotocol/server-sequential-thinking", "version": "2.2.2", "transport": { "type": "stdio" } }],
-  "remotes": []
+  "repository": "https://github.com/modelcontextprotocol/servers",
+  "license": "MIT",
+  "packages": [{ "registryType": "npm", "identifier": "@modelcontextprotocol/server-sequential-thinking", "transport": "stdio" }],
+  "remotes": [],
+  "capabilities": ["tools"]
 }
