@@ -1,0 +1,1 @@
+{"bin":{"acr":"bin/acr.mjs"},"description":"Community registry and reproducible compatibility evidence for MCP servers and agent skills","engines":{"node":">=20"},"license":"MIT","name":"agent-compatibility-registry","scripts":{"matrix":"node bin/acr.mjs matrix registry","test":"node --test","validate":"node bin/acr.mjs validate registry"},"type":"module","version":"0.1.0"}
