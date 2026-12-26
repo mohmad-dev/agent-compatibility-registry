@@ -1,11 +1,10 @@
 {
+  "schemaVersion": 1,
   "extensionId": "modelcontextprotocol/sequential-thinking",
   "extensionVersion": "2.2.2",
-  "results": [
-    { "host": "claude-code", "hostVersion": null, "status": "untested", "testedAt": "2026-12-26", "evidence": [] },
-    { "host": "codex", "hostVersion": null, "status": "untested", "testedAt": "2026-12-26", "evidence": [] },
-    { "host": "cursor", "hostVersion": null, "status": "untested", "testedAt": "2026-12-26", "evidence": [] },
-    { "host": "gemini-cli", "hostVersion": null, "status": "untested", "testedAt": "2026-12-26", "evidence": [] },
-    { "host": "copilot", "hostVersion": null, "status": "untested", "testedAt": "2026-12-26", "evidence": [] }
-  ]
+  "environment": { "id": "cursor", "version": null },
+  "status": "untested",
+  "testedAt": "2026-12-26",
+  "method": null,
+  "evidence": []
 }
