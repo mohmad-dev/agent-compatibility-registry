@@ -65,11 +65,12 @@ Example:
   "packages": [
     { "registryType": "npm", "identifier": "@acme/docs-mcp", "transport": "stdio" }
   ],
+  "remotes": [],
   "capabilities": ["tools"]
 }
 ```
 
-An `mcp-server` entry needs at least one entry in `packages[]` or `remotes[]`. Supported types are `mcp-server`, `agent-skill`, `hook`, and `integration`.
+The CLI requires at least one entry in `packages[]` or `remotes[]` for MCP servers only. Include both arrays (empty if unused) for schema validation; see the [data model](docs/data-model.md) for differences between schema and CLI requirements. Supported types are `mcp-server`, `agent-skill`, `hook`, and `integration`.
 
 ## Add a compatibility result
 
