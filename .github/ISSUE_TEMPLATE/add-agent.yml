@@ -1,0 +1,24 @@
+name: Add or update an agent
+description: Propose a new registry entry or a correction with evidence
+title: "[Agent]: "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: agent
+    attributes:
+      label: Agent name and vendor
+    validations:
+      required: true
+  - type: input
+    id: homepage
+    attributes:
+      label: Official homepage URL
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Capability evidence
+      description: For each capability (mcp, skills, subagents, hooks, rulesFile, sandbox, headless, structuredOutput), give status yes/partial/no/unknown and an official https evidence link for anything not unknown.
+    validations:
+      required: true
