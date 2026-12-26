@@ -1,0 +1,15 @@
+{
+  "capabilities": [
+    "tools/list",
+    "initialize",
+    "ci-cli"
+  ],
+  "description": "Official developer tool for testing MCP servers",
+  "id": "modelcontextprotocol/inspector",
+  "license": "Apache-2.0",
+  "name": "MCP Inspector",
+  "repository": "https://github.com/modelcontextprotocol/inspector",
+  "schemaVersion": 1,
+  "type": "integration",
+  "version": "2.17.0"
+}
