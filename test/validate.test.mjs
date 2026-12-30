@@ -1,5 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { validateExtension, validateResult, buildMatrix, validateRegistry } from '../src/validate.mjs';
 
 const ext = { schemaVersion: 1, id: 'acme/docs-mcp', type: 'mcp-server', name: 'Docs MCP',
@@ -40,6 +43,29 @@ test('matrix uses latest result', () => {
   assert.equal(m.rows[0].cells['claude-code'], 'pass');
   assert.equal(m.rows[0].cells['cursor'], 'untested');
 });
+test('duplicate results identify both files, but different environments and versions are valid', async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'acr-results-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await mkdir(path.join(dir, 'extensions'));
+  await mkdir(path.join(dir, 'results'));
+  await writeFile(path.join(dir, 'extensions', 'ext.json'), JSON.stringify(ext));
+  const save = (name, data) => writeFile(path.join(dir, 'results', name), JSON.stringify(data));
+
+  await save('a.json', res);
+  await save('b.json', { ...res, environment: { ...res.environment, version: '2.1' } });
+  await save('c.json', { ...res, environment: { ...res.environment, id: 'cursor' } });
+  assert.deepEqual((await validateRegistry(dir)).errors, []);
+
+  await save('d.json', { ...res, status: 'fail' });
+  const pending = { ...res, status: 'untested', method: null, evidence: [] };
+  await save('e.json', { ...pending, environment: { id: 'codex', version: null } });
+  await save('f.json', { ...pending, environment: { id: 'codex' } });
+  assert.deepEqual((await validateRegistry(dir)).errors, [
+    'results/d.json: duplicate result of results/a.json',
+    'results/f.json: duplicate result of results/e.json',
+  ]);
+});
+
 test('bundled registry is valid', async () => {
   const { extensions, results, errors } = await validateRegistry('registry');
   assert.deepEqual(errors, []);
