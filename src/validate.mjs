@@ -1,5 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { environmentKey } from './environment-key.mjs';
 
 export const ENVIRONMENTS = ['claude-code', 'codex', 'cursor', 'gemini-cli', 'copilot', 'mcp-inspector'];
 export const STATUSES = ['pass', 'partial', 'fail', 'untested'];
@@ -125,8 +126,16 @@ export async function validateRegistry(dir = 'registry') {
     byId.set(data.id, data);
   }
   const results = [];
+  const firstResult = new Map();
   for (const { file, data } of resLoaded) {
-    for (const e of validateResult(data, byId)) errors.push('results/' + file + ': ' + e);
+    const problems = validateResult(data, byId);
+    for (const e of problems) errors.push('results/' + file + ': ' + e);
+    if (!problems.length) {
+      const key = JSON.stringify([data.extensionId, data.extensionVersion, environmentKey(data.environment)]);
+      if (firstResult.has(key))
+        errors.push('results/' + file + ': duplicate result of results/' + firstResult.get(key));
+      else firstResult.set(key, file);
+    }
     results.push(data);
   }
   return { extensions: [...byId.values()], results, errors };

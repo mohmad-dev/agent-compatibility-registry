@@ -48,6 +48,10 @@ Here `registryType` identifies the package registry, `identifier` names the pack
 
 One file describes one extension/environment result. See [result.schema.json](../schema/result.schema.json).
 
+Keep one result per extension ID, extension version, environment ID and environment
+version. Update that file when retesting the same combination. The CLI reports
+both filenames for a duplicate, even if the status differs.
+
 | Field | Required by schema? | Notes and CLI rules |
 | --- | --- | --- |
 | `schemaVersion` | Yes | Integer `1`. |
