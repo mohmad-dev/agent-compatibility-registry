@@ -23,6 +23,31 @@ test('integration needs no package', () =>
 test('bad id rejected', () => assert.ok(validateExtension({ ...ext, id: 'Docs MCP' }).length));
 test('non-string capability rejected', () =>
   assert.ok(validateExtension({ ...ext, capabilities: [42] }).length));
+test('name and description accept the limit but not one character more', () => {
+  for (const [field, limit] of [['name', 100], ['description', 200]]) {
+    const value = 'a'.repeat(limit);
+    assert.deepEqual(validateExtension({ ...ext, [field]: value }), []);
+    assert.deepEqual(validateExtension({ ...ext, [field]: value + 'b' }),
+      [`${field} is required (max ${limit} chars)`]);
+  }
+});
+
+test('testedAt accepts leap day but rejects invalid dates and missing padding', () => {
+  assert.deepEqual(validateResult({ ...res, testedAt: '2024-02-29' }, byId), []);
+  for (const testedAt of ['2023-02-29', '2024-04-31', '2024-2-29']) {
+    assert.deepEqual(validateResult({ ...res, testedAt }, byId),
+      ['testedAt must be a real YYYY-MM-DD date'], testedAt);
+  }
+});
+
+test('notes are optional, but supplied notes must be strings of at most 500 characters', () => {
+  assert.deepEqual(validateResult({ ...res, notes: 'a'.repeat(500) }, byId), []);
+  for (const notes of ['a'.repeat(501), 42]) {
+    assert.deepEqual(validateResult({ ...res, notes }, byId),
+      ['notes must be a string (max 500 chars)']);
+  }
+});
+
 test('valid result passes', () => assert.deepEqual(validateResult(res, byId), []));
 test('pass without evidence rejected', () =>
   assert.ok(validateResult({ ...res, evidence: [] }, byId).length));
